@@ -39,15 +39,17 @@ declare -A NAMES=(
     [kiwi-slice-ember]="Kiwi Slice Ember"
     [network-mesh]="Kiwi Network Mesh"
     [kiwi-spectrum]="Kiwi Spectrum"
-    [pixel-dawn]="Pixel Dawn"
     [ripple-violet]="Ripple Violet"
     [ripple-ember]="Ripple Ember"
     [ripple-teal]="Ripple Teal"
     [ripple-crimson]="Ripple Crimson"
+    [ripple-honey]="Ripple Honey"
+    [ripple-forest]="Ripple Forest"
+    [ripple-ocean]="Ripple Ocean"
     [ripple-graphite]="Ripple Graphite"
 )
 ORDER=(firebird-lowpoly firebird-line kiwi-slice-violet kiwi-slice-ember network-mesh kiwi-spectrum
-       pixel-dawn ripple-violet ripple-ember ripple-teal ripple-crimson ripple-graphite)
+       ripple-violet ripple-ember ripple-teal ripple-crimson ripple-honey ripple-forest ripple-ocean ripple-graphite)
 
 kde_dir() { echo "$KDE/Phoenix-${1}"; }
 

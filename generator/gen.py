@@ -233,7 +233,6 @@ def d_lowpoly(W, H, dark, seed=7):
         polys.append(f'<polygon points="{pts(tp)}" fill="{col}" stroke="{col}" stroke-width="1.2" stroke-linejoin="round"/>')
     c.add("".join(polys))
     glow(c, bx, by, 1.0 * S, ok(0.9, 0.1, 80) if dark else ok(1, 0, 0), 0.35 if dark else 0.6)
-    c.add(logo(bx, by, 1.18 * S, "classic"))
     return c.svg()
 
 
@@ -285,7 +284,6 @@ def d_line(W, H, dark, seed=11):
     tips = [f["tip"] for f in bird]
     c.add("".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{9 * u:.1f}" fill="{bg}" stroke="{grad}" stroke-width="{sw * 0.8:.1f}"/>' for x, y in tips))
     c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.66 * S:.1f}" fill="{bg}" stroke="{grad}" stroke-width="{sw:.1f}"/>')
-    c.add(logo(bx, by, 1.12 * S, "night" if dark else "classic"))
     return c.svg()
 
 
@@ -413,8 +411,9 @@ def d_spectrum(W, H, dark):
     return c.svg()
 
 
-RIPPLES = {  # name: (hue, tone)
-    "violet": (295, 1.0), "ember": (50, 1.0), "teal": (192, 1.0), "crimson": (22, 1.0), "graphite": (255, 0.1),
+RIPPLES = {  # name: (hue, tone) - the spectrum colors plus graphite
+    "violet": (295, 1.0), "ember": (50, 1.0), "teal": (192, 1.0), "crimson": (22, 1.0),
+    "honey": (85, 1.0), "forest": (150, 1.0), "ocean": (240, 1.0), "graphite": (255, 0.1),
 }
 
 
@@ -440,78 +439,6 @@ def d_ripple(W, H, dark, hue, tone):
     return c.svg()
 
 
-# ---------------------------------------------------------------- low-res / pixel (raster)
-BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
-
-
-def hex_rgb(hx):
-    return tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5))
-
-
-def d_pixel(W, H, dark, out_png, seed=5):
-    rnd = random.Random(seed)
-    px = max(4, round(20 * H / 2160))         # size of one "pixel"
-    w, h = math.ceil(W / px), math.ceil(H / px)
-    horizon = int(h * 0.64)
-    if dark:
-        sky = [(0.15, 0.04, 285), (0.22, 0.07, 295), (0.32, 0.11, 315), (0.46, 0.15, 350), (0.66, 0.16, 40), (0.80, 0.14, 70)]
-        sea = [(0.20, 0.05, 300), (0.12, 0.03, 285)]
-    else:
-        sky = [(0.80, 0.06, 265), (0.86, 0.06, 300), (0.90, 0.06, 340), (0.92, 0.08, 40), (0.94, 0.09, 75)]
-        sea = [(0.82, 0.06, 290), (0.70, 0.07, 290)]
-    sky_cols = [np.array(hex_rgb(ok(*s))) for s in sky]
-    sea_cols = [np.array(hex_rgb(ok(*s))) for s in sea]
-    img = np.zeros((h, w, 3), np.uint8)
-
-    def banded(cols, t, x, y):
-        n = len(cols) - 1
-        v = min(max(t, 0), 0.9999) * n
-        i = int(v)
-        f = v - i
-        return cols[i + 1] if f > BAYER[y % 4, x % 4] else cols[i]
-
-    for y in range(h):
-        for x in range(w):
-            if y < horizon:
-                img[y, x] = banded(sky_cols, (y / horizon) ** 1.25, x, y)
-            else:
-                img[y, x] = banded(sea_cols, (y - horizon) / (h - horizon), x, y)
-    # stars / clouds
-    if dark:
-        for _ in range(int(w * h / 180)):
-            x, y = rnd.randrange(w), rnd.randrange(int(horizon * 0.7))
-            img[y, x] = hex_rgb(ok(0.95, 0.03, rnd.choice([80, 295, 220])))
-    else:
-        cloud = np.array(hex_rgb(ok(0.98, 0.015, 60)))
-        for _ in range(7):
-            cx0, cy0, ln = rnd.randrange(w), rnd.randrange(int(horizon * 0.15), int(horizon * 0.7)), rnd.randrange(10, 26)
-            for dy, (a, b) in enumerate(((3, ln - 3), (0, ln))):
-                img[cy0 + dy, max(0, cx0 + a):min(w, cx0 + b)] = cloud
-    # the sun = kiwi network logo, rising, rendered small and hard-edged
-    ls = int(h * 0.42) | 1
-    tmp = os.path.join(ROOT, ".logo-tmp.png")
-    svg = k.render("network", style="classic", hue=NETWORK_HUE if dark else 300, size=ls)
-    subprocess.run(["rsvg-convert", "-w", str(ls), "-h", str(ls), "-o", tmp], input=svg.encode(), check=True)
-    lg = np.asarray(Image.open(tmp).convert("RGBA"))
-    os.remove(tmp)
-    ox, oy = w // 2 - ls // 2, horizon - int(ls * 0.62)
-    for y in range(ls):
-        for x in range(ls):
-            if lg[y, x, 3] > 140 and 0 <= oy + y < horizon and 0 <= ox + x < w:
-                img[oy + y, ox + x] = lg[y, x, :3]
-    # reflection stripes on the water
-    refl = [np.array(hex_rgb(ok(0.80, 0.14, 300))), np.array(hex_rgb(ok(0.66, 0.15, 300)))] if dark else \
-           [np.array(hex_rgb(ok(0.62, 0.14, 300))), np.array(hex_rgb(ok(0.72, 0.12, 300)))]
-    for i, y in enumerate(range(horizon + 2, h, 3)):
-        span = int(ls * 0.5 * (1 - (y - horizon) / (h - horizon) * 0.75))
-        jit = rnd.randrange(-2, 3)
-        img[y, max(0, w // 2 - span + jit):min(w, w // 2 + span + jit)] = refl[i % 2]
-    # horizon line + birds (three pixel "v"s)
-    img[horizon, :] = np.array(hex_rgb(ok(0.85, 0.12, 70) if dark else ok(0.6, 0.12, 300)))
-    big = Image.fromarray(img).resize((w * px, h * px), Image.NEAREST).crop((0, 0, W, H))
-    big.save(out_png, optimize=True)
-
-
 # ---------------------------------------------------------------- driver
 def jobs():
     out = []
@@ -525,7 +452,6 @@ def jobs():
         out.append(("kiwi-spectrum", mode, lambda W, H, d=dark: d_spectrum(W, H, d)))
         for name, (hue, tone) in RIPPLES.items():
             out.append((f"ripple-{name}", mode, lambda W, H, d=dark, hh=hue, tt=tone: d_ripple(W, H, d, hh, tt)))
-        out.append(("pixel-dawn", mode, ("raster", dark)))
     return out
 
 
@@ -548,11 +474,6 @@ def main(argv=None):
             continue
         base = f"{name}-{mode}"
         png = os.path.join(png_dir, base + ".png")
-        if isinstance(fn, tuple):
-            if not a.svg_only:
-                d_pixel(W, H, fn[1], png)
-                print("png", png)
-            continue
         svg = fn(W, H)
         if res == "3840x2160":
             with open(os.path.join(svg_dir, base + ".svg"), "w") as fh:
