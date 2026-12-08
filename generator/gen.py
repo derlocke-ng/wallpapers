@@ -244,7 +244,7 @@ def d_lowpoly(W, H, dark, seed=7):
     glow(c, bx, by, 1.0 * S, ok(0.9, 0.1, 80) if dark else ok(1, 0, 0), 0.35 if dark else 0.6)
     ink = ok(0.30, 0.10, 35) if dark else ok(0.34, 0.11, 30)
     c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.47 * S:.1f}" fill="none" stroke="{ink}" stroke-opacity="0.35" stroke-width="{5 * u:.1f}"/>')
-    c.add(network_mark(bx, by + 0.03 * S, 0.3 * S, ink, 9 * u, ink, node_r=0.075 * S))
+    c.add(network_mark(bx, by + 0.03 * S, 0.3 * S, ink, 9 * u, ink, node_r=0.1 * S))
     return c.svg()
 
 
@@ -297,7 +297,7 @@ def d_line(W, H, dark, seed=11):
     c.add("".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{9 * u:.1f}" fill="{bg}" stroke="{grad}" stroke-width="{sw * 0.8:.1f}"/>' for x, y in tips))
     c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.66 * S:.1f}" fill="{bg}" stroke="{grad}" stroke-width="{sw:.1f}"/>')
     c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.5 * S:.1f}" fill="none" stroke="{grad}" stroke-width="{sw * 0.45:.1f}" stroke-opacity="0.6" stroke-dasharray="{6 * u:.1f} {10 * u:.1f}"/>')
-    c.add(network_mark(bx, by + 0.03 * S, 0.3 * S, grad, sw, bg, node_stroke=grad, node_r=0.075 * S))
+    c.add(network_mark(bx, by + 0.03 * S, 0.3 * S, grad, sw, bg, node_stroke=grad, node_r=0.1 * S))
     return c.svg()
 
 
@@ -326,7 +326,7 @@ def d_slice(W, H, dark, hue, text=True):
     c.add("".join(g))
     # network mark, centered in the core and floating inside it (same gap to the ring on every side)
     core = R * 0.33
-    c.add(network_mark(cx, cy, core * 0.66, line, sw * 1.6, bg, node_stroke=line, node_r=core * 0.075, op=0.9))
+    c.add(network_mark(cx, cy, core * 0.66, line, sw * 1.6, bg, node_stroke=line, node_r=core * 0.17, op=0.9))
     if text:
         lx, ly, ls = W * 0.085, H * 0.5, 190 * u
         c.add(logo(lx + ls / 2, ly, ls, "classic", hue=hue))
@@ -340,9 +340,19 @@ def d_slice(W, H, dark, hue, text=True):
     return c.svg()
 
 
-def d_mesh(W, H, dark, seed=3):
+MESHES = {  # name: (hue at left, hue at right, logo hue, rainbow sweep)
+    "": (320, 200, NETWORK_HUE, False),          # the original: magenta -> blue
+    "ember": (5, 85, 50, False),
+    "forest": (115, 205, 150, False),
+    "rose": (330, 30, 355, False),
+    "rainbow": (0, 330, NETWORK_HUE, True),
+}
+
+
+def d_mesh(W, H, dark, h0=320, h1=200, logo_h=NETWORK_HUE, sweep=False, seed=3):
     rnd = random.Random(seed)
-    bg = ok(0.15, 0.03, 288) if dark else ok(0.975, 0.008, 290)
+    bh = hue_lerp(logo_h, 290, 0.5)
+    bg = ok(0.15, 0.03, bh) if dark else ok(0.975, 0.008, bh)
     c = Canvas(W, H, bg)
     u = c.u
     lx, ly, ls = W * 0.5, H * 0.5, 400 * u
@@ -366,9 +376,9 @@ def d_mesh(W, H, dark, seed=3):
             edges.add((min(a, b), max(a, b)))
 
     def col(x, y, Lx):
-        t = x / W
-        h = hue_lerp(320, 200, t)
-        return ok(Lx, 0.12, h)
+        t = min(1.0, max(0.0, x / W))
+        h = h0 + (h1 - h0) * t if sweep else hue_lerp(h0, h1, t)
+        return ok(Lx, 0.155, h)
 
     out = []
     for a, b in edges:
@@ -378,7 +388,7 @@ def d_mesh(W, H, dark, seed=3):
             continue
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
         fade = min(1, math.hypot(mx - lx, my - ly) / (0.7 * H))
-        op = (0.42 if dark else 0.34) * (1 - 0.55 * fade)
+        op = (0.55 if dark else 0.48) * (1 - 0.5 * fade)
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col(mx, my, 0.72 if dark else 0.58)}" '
                    f'stroke-opacity="{op:.2f}" stroke-width="{2 * u:.1f}"/>')
     for x, y in P:
@@ -392,15 +402,41 @@ def d_mesh(W, H, dark, seed=3):
         x, y = P[i]
         ang = math.atan2(y - ly, x - lx)
         sx, sy = lx + math.cos(ang) * ls * 0.5, ly + math.sin(ang) * ls * 0.5
-        out.append(f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="{ok(0.72 if dark else 0.55, 0.14, NETWORK_HUE)}" '
+        out.append(f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="{ok(0.72 if dark else 0.55, 0.14, logo_h)}" '
                    f'stroke-opacity="0.55" stroke-width="{2.4 * u:.1f}" stroke-dasharray="{8 * u:.1f} {8 * u:.1f}"/>')
     c.add("".join(out))
-    glow(c, lx, ly, ls * 1.25, ok(0.6, 0.16, NETWORK_HUE) if dark else ok(0.85, 0.08, NETWORK_HUE), 0.45 if dark else 0.5)
-    c.add(logo(lx, ly, ls, "classic"))
+    glow(c, lx, ly, ls * 1.25, ok(0.6, 0.16, logo_h) if dark else ok(0.85, 0.08, logo_h), 0.45 if dark else 0.5)
+    c.add(logo(lx, ly, ls, "classic", hue=logo_h))
     return c.svg()
 
 
 SPECTRUM = [22, 50, 85, 150, 192, 240, 295]
+
+
+def d_wheel(W, H, dark):
+    """12 network logos around the color wheel, linked to a hub logo in the middle."""
+    bg = ok(0.155, 0.02, 290) if dark else ok(0.975, 0.006, 290)
+    c = Canvas(W, H, bg)
+    u = c.u
+    cx, cy, R, size, hub = W * 0.5, H * 0.5, 0.355 * H, 180 * u, 330 * u
+    c.add(f'<rect width="{W}" height="{H}" fill="{c.radial([(0, ok(0.22, 0.05, 300) if dark else ok(1, 0, 0), 1), (1, bg, 0)], cx, cy, 0.8 * H)}"/>')
+    hues = [(NETWORK_HUE + 30 * i) % 360 for i in range(12)]
+    spots = [(cx + R * math.sin(math.radians(30 * i)), cy - R * math.cos(math.radians(30 * i))) for i in range(12)]
+    ring = ok(0.7, 0.04, 290) if dark else ok(0.6, 0.04, 290)
+    c.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R:.1f}" fill="none" stroke="{ring}" stroke-opacity="0.35" stroke-width="{2.4 * u:.1f}"/>')
+    c.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R * 1.32:.1f}" fill="none" stroke="{ring}" stroke-opacity="0.12" stroke-width="{2 * u:.1f}"/>')
+    for (x, y), h in zip(spots, hues):  # spokes
+        ang = math.atan2(y - cy, x - cx)
+        x1, y1 = cx + math.cos(ang) * hub * 0.56, cy + math.sin(ang) * hub * 0.56
+        x2, y2 = x - math.cos(ang) * size * 0.56, y - math.sin(ang) * size * 0.56
+        c.add(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{ok(0.75 if dark else 0.6, 0.13, h)}" '
+              f'stroke-opacity="0.6" stroke-width="{2.6 * u:.1f}" stroke-dasharray="{8 * u:.1f} {9 * u:.1f}" stroke-linecap="round"/>')
+    for (x, y), h in zip(spots, hues):
+        glow(c, x, y, size * 0.95, ok(0.65, 0.15, h) if dark else ok(0.9, 0.07, h), 0.3 if dark else 0.55)
+        c.add(logo(x, y, size, "classic", hue=h))
+    glow(c, cx, cy, hub * 1.2, ok(0.6, 0.16, NETWORK_HUE) if dark else ok(0.88, 0.07, NETWORK_HUE), 0.45 if dark else 0.6)
+    c.add(logo(cx, cy, hub, "classic"))
+    return c.svg()
 
 
 def d_spectrum(W, H, dark):
@@ -460,8 +496,11 @@ def jobs():
         out.append(("firebird-line", mode, lambda W, H, d=dark: d_line(W, H, d)))
         for name, hue in (("violet", NETWORK_HUE), ("ember", 50)):
             out.append((f"kiwi-slice-{name}", mode, lambda W, H, d=dark, hh=hue: d_slice(W, H, d, hh)))
-        out.append(("network-mesh", mode, lambda W, H, d=dark: d_mesh(W, H, d)))
+        for name, (h0, h1, lh, sw) in MESHES.items():
+            out.append((f"network-mesh{'-' + name if name else ''}", mode,
+                        lambda W, H, d=dark, a=h0, b=h1, l=lh, s=sw: d_mesh(W, H, d, a, b, l, s)))
         out.append(("kiwi-spectrum", mode, lambda W, H, d=dark: d_spectrum(W, H, d)))
+        out.append(("kiwi-wheel", mode, lambda W, H, d=dark: d_wheel(W, H, d)))
         for name, (hue, tone) in RIPPLES.items():
             out.append((f"ripple-{name}", mode, lambda W, H, d=dark, hh=hue, tt=tone: d_ripple(W, H, d, hh, tt)))
     return out
