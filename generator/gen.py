@@ -9,6 +9,8 @@ icons), everything else is plain geometry. Change a number, re-run, done.
   python3 generator/gen.py --size 5120x2880   # any resolution / aspect ratio
   python3 generator/gen.py --only ripple      # one design family
   python3 generator/gen.py --svg-only         # skip PNG rendering
+  python3 generator/gen.py --apps             # per-app wallpapers (kiwi fox, updater, ...) into apps/
+  python3 generator/gen.py --app kiwi-vault=vault   # same for any icon from the kit
 
 Needs: python3, numpy, scipy, Pillow, rsvg-convert (librsvg2-tools / librsvg2-bin).
 """
@@ -346,10 +348,35 @@ MESHES = {  # name: (hue at left, hue at right, logo hue, rainbow sweep)
     "forest": (115, 205, 150, False),
     "rose": (330, 30, 355, False),
     "rainbow": (0, 330, NETWORK_HUE, True),
+    "rainbow-crimson": (0, 330, 22, True),
+    "rainbow-ember": (0, 330, 50, True),
+    "rainbow-honey": (0, 330, 85, True),
+    "rainbow-forest": (0, 330, 150, True),
+    "rainbow-teal": (0, 330, 192, True),
+    "rainbow-ocean": (0, 330, 240, True),
+}
+
+# App wallpapers: icon id in kiwi-icons -> glyph in the kit. Each app gets ripple + mesh
+# in its own color with its own icon. Any other glyph works via --app (see main()).
+APPS = {
+    "kiwi-fox": "fox", "kiwi-updater": "updater", "kiwi-killswitch": "killswitch", "kiwi-server": "server",
+    "kiwi-cli-tools-desktop": "cli", "kiwi-pentesting": "pentesting", "kiwi-proxy": "proxy", "kiwi-os": "os",
+    "kiwi-app": "mobile", "kiwi-mail": "mail", "kiwi-plugin": "plugin", "ensconce": "ensconce",
 }
 
 
-def d_mesh(W, H, dark, h0=320, h1=200, logo_h=NETWORK_HUE, sweep=False, seed=3):
+def app_jobs(apps):
+    out = []
+    for mode in ("dark", "light"):
+        dark = mode == "dark"
+        for icon, glyph in apps.items():
+            h = k.APP_HUES[glyph]
+            out.append((f"{icon}-ripple", mode, lambda W, H, d=dark, hh=h, g=glyph: d_ripple(W, H, d, hh, 1.0, g)))
+            out.append((f"{icon}-mesh", mode, lambda W, H, d=dark, hh=h, g=glyph: d_mesh(W, H, d, hh + 40, hh - 60, hh, False, 3, g)))
+    return out
+
+
+def d_mesh(W, H, dark, h0=320, h1=200, logo_h=NETWORK_HUE, sweep=False, seed=3, glyph="network"):
     rnd = random.Random(seed)
     bh = hue_lerp(logo_h, 290, 0.5)
     bg = ok(0.15, 0.03, bh) if dark else ok(0.975, 0.008, bh)
@@ -406,7 +433,7 @@ def d_mesh(W, H, dark, h0=320, h1=200, logo_h=NETWORK_HUE, sweep=False, seed=3):
                    f'stroke-opacity="0.55" stroke-width="{2.4 * u:.1f}" stroke-dasharray="{8 * u:.1f} {8 * u:.1f}"/>')
     c.add("".join(out))
     glow(c, lx, ly, ls * 1.25, ok(0.6, 0.16, logo_h) if dark else ok(0.85, 0.08, logo_h), 0.45 if dark else 0.5)
-    c.add(logo(lx, ly, ls, "classic", hue=logo_h))
+    c.add(logo(lx, ly, ls, "classic", hue=logo_h, glyph=glyph))
     return c.svg()
 
 
@@ -462,7 +489,7 @@ RIPPLES = {  # name: (hue, tone) - the spectrum colors plus graphite
 }
 
 
-def d_ripple(W, H, dark, hue, tone):
+def d_ripple(W, H, dark, hue, tone, glyph="network"):
     C = lambda x: x * max(tone, 0.08)  # noqa: E731
     bg = ok(0.15, C(0.022), hue_lerp(hue, 295, 0.35)) if dark else ok(0.972, C(0.012), hue)
     c = Canvas(W, H, bg)
@@ -480,7 +507,7 @@ def d_ripple(W, H, dark, hue, tone):
         i += 1
     c.add(f'<g fill="none" stroke="{line}" stroke-width="{3 * u:.1f}">{"".join(rings)}</g>')
     glow(c, cx, cy, ls * 1.1, ok(0.6, C(0.15), hue) if dark else ok(1, 0, 0), 0.4 if dark else 0.7)
-    c.add(logo(cx, cy, ls, "classic", hue=hue, tone=tone))
+    c.add(logo(cx, cy, ls, "classic", hue=hue, tone=tone, glyph=glyph))
     return c.svg()
 
 
@@ -509,15 +536,24 @@ def main(argv=None):
     ap.add_argument("--out", default=ROOT)
     ap.add_argument("--only", help="substring filter on the wallpaper name")
     ap.add_argument("--svg-only", action="store_true")
+    ap.add_argument("--apps", action="store_true", help="build the per-app wallpapers (into apps/) instead of the main set")
+    ap.add_argument("--app", metavar="ICON=GLYPH", action="append", default=[],
+                    help="per-app wallpapers for any kit glyph, e.g. --app kiwi-vault=vault (implies --apps)")
     a = ap.parse_args(argv)
     W, H = (int(v) for v in a.size.lower().split("x"))
     res = f"{W}x{H}"
-    svg_dir, png_dir = os.path.join(a.out, "svg"), os.path.join(a.out, res)
-    os.makedirs(svg_dir, exist_ok=True)
-    os.makedirs(png_dir, exist_ok=True)
     if not shutil.which("rsvg-convert"):
         sys.exit("rsvg-convert not found (Fedora: librsvg2-tools, Debian/Ubuntu: librsvg2-bin)")
-    for name, mode, fn in jobs():
+    if a.app:
+        out_root, todo = os.path.join(a.out, "apps"), app_jobs(dict(x.split("=", 1) for x in a.app))
+    elif a.apps:
+        out_root, todo = os.path.join(a.out, "apps"), app_jobs(APPS)
+    else:
+        out_root, todo = a.out, jobs()
+    svg_dir, png_dir = os.path.join(out_root, "svg"), os.path.join(out_root, res)
+    os.makedirs(svg_dir, exist_ok=True)
+    os.makedirs(png_dir, exist_ok=True)
+    for name, mode, fn in todo:
         if a.only and a.only not in name:
             continue
         base = f"{name}-{mode}"
