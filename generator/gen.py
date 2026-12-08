@@ -453,9 +453,6 @@ def d_spectrum(W, H, dark):
     for i, h in enumerate(SPECTRUM):
         x = x0 + i * (size + gap)
         c.add(logo(x, cy, size, "classic", hue=h))
-        # reflection
-        c.add(f'<g opacity="{0.16 if dark else 0.12}" transform="translate(0 {2 * cy + size * 1.12:.1f}) scale(1 -1)">{logo(x, cy, size, "classic", hue=h)}</g>')
-    c.add(f'<rect x="0" y="{cy + size * 0.56:.1f}" width="{W}" height="{H - cy:.1f}" fill="{c.linear([(0, bg, 0.55), (0.35, bg, 0.95), (1, bg, 1)], 0, cy + size * 0.56, 0, cy + size * 1.4)}"/>')
     return c.svg()
 
 
