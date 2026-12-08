@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Install the phoenix / kiwi-network wallpapers.
 #
-#   ./install.sh              # for the current user (~/.local/share)
-#   sudo ./install.sh --system  # for everyone (/usr/share), e.g. when building phoenix-desktop
+#   ./install.sh                  # main set, for the current user (~/.local/share)
+#   sudo ./install.sh --system    # for everyone (/usr/share), e.g. when building phoenix-desktop
+#   ./install.sh --apps           # main set + the wallpapers of every kiwi app
+#   ./install.sh --app kiwi-fox   # main set + one app's wallpapers (repeatable)
 #   ./install.sh --uninstall [--system]
 #
 # Every wallpaper is a dark/light pair. GNOME and KDE Plasma (6+) get both
@@ -13,13 +15,18 @@ set -euo pipefail
 cd "$(dirname "$0")"
 SCOPE=user
 ACTION=install
-for arg in "$@"; do
-    case "$arg" in
+APPS=()
+ALL_APPS=0
+while (($#)); do
+    case "$1" in
         --system) SCOPE=system ;;
         --uninstall) ACTION=uninstall ;;
-        -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
-        *) echo "unknown option: $arg" >&2; exit 1 ;;
+        --apps) ALL_APPS=1 ;;
+        --app) shift; APPS+=("${1:?--app needs an icon id, e.g. kiwi-fox}") ;;
+        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+        *) echo "unknown option: $1" >&2; exit 1 ;;
     esac
+    shift
 done
 
 if [[ $SCOPE == system ]]; then
@@ -42,6 +49,12 @@ declare -A NAMES=(
     [network-mesh-forest]="Kiwi Network Mesh Forest"
     [network-mesh-rose]="Kiwi Network Mesh Rose"
     [network-mesh-rainbow]="Kiwi Network Mesh Rainbow"
+    [network-mesh-rainbow-crimson]="Kiwi Network Mesh Rainbow Crimson"
+    [network-mesh-rainbow-ember]="Kiwi Network Mesh Rainbow Ember"
+    [network-mesh-rainbow-honey]="Kiwi Network Mesh Rainbow Honey"
+    [network-mesh-rainbow-forest]="Kiwi Network Mesh Rainbow Forest"
+    [network-mesh-rainbow-teal]="Kiwi Network Mesh Rainbow Teal"
+    [network-mesh-rainbow-ocean]="Kiwi Network Mesh Rainbow Ocean"
     [kiwi-spectrum]="Kiwi Spectrum"
     [kiwi-wheel]="Kiwi Wheel"
     [ripple-violet]="Ripple Violet"
@@ -54,21 +67,44 @@ declare -A NAMES=(
     [ripple-graphite]="Ripple Graphite"
 )
 ORDER=(firebird-lowpoly firebird-line kiwi-slice-violet kiwi-slice-ember
-       network-mesh network-mesh-ember network-mesh-forest network-mesh-rose network-mesh-rainbow kiwi-spectrum kiwi-wheel
+       network-mesh network-mesh-ember network-mesh-forest network-mesh-rose network-mesh-rainbow
+       network-mesh-rainbow-crimson network-mesh-rainbow-ember network-mesh-rainbow-honey
+       network-mesh-rainbow-forest network-mesh-rainbow-teal network-mesh-rainbow-ocean
+       kiwi-spectrum kiwi-wheel
        ripple-violet ripple-ember ripple-teal ripple-crimson ripple-honey ripple-forest ripple-ocean ripple-graphite)
+
+# App wallpapers: apps/<RES>/<icon>-<ripple|mesh>-<dark|light>.png
+declare -A APP_LABELS=(
+    [kiwi-fox]="kiwi fox" [kiwi-updater]="kiwi updater" [kiwi-killswitch]="kiwi killswitch"
+    [kiwi-server]="kiwi server" [kiwi-cli-tools-desktop]="kiwi cli tools" [kiwi-pentesting]="kiwi pentesting"
+    [kiwi-proxy]="kiwi proxy" [kiwi-os]="kiwiOS" [kiwi-app]="kiwi app" [kiwi-mail]="kiwi mail"
+    [kiwi-plugin]="kiwi plugin" [ensconce]="ensconce"
+)
+if ((ALL_APPS)); then
+    for f in apps/"$RES"/*-ripple-dark.png; do APPS+=("$(basename "$f" -ripple-dark.png)"); done
+fi
+FILES=("$RES"/*.png)
+for app in ${APPS[@]+"${APPS[@]}"}; do
+    [[ -e apps/$RES/$app-ripple-dark.png ]] || { echo "no wallpapers for app '$app' (see apps/$RES/)" >&2; exit 1; }
+    label=${APP_LABELS[$app]:-$app}
+    for design in ripple mesh; do
+        ORDER+=("$app-$design")
+        NAMES[$app-$design]="$label · ${design^}"
+        FILES+=(apps/"$RES"/"$app-$design"-{dark,light}.png)
+    done
+done
 
 kde_dir() { echo "$KDE/Phoenix-${1}"; }
 
 if [[ $ACTION == uninstall ]]; then
-    rm -rf "$BG" "$GNOME_XML"
-    for id in "${ORDER[@]}"; do rm -rf "$(kde_dir "$id")"; done
+    rm -rf "$BG" "$GNOME_XML" "$KDE"/Phoenix-*
     echo "removed phoenix wallpapers from $SHARE"
     exit 0
 fi
 
 # 1. the images
 install -d "$BG"
-install -m644 "$RES"/*.png "$BG/"
+install -m644 "${FILES[@]}" "$BG/"
 
 # 2. GNOME: one entry per pair, with the dark variant
 install -d "$(dirname "$GNOME_XML")"
