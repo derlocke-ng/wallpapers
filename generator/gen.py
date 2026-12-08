@@ -107,6 +107,15 @@ def pts(points):
     return " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
 
 
+def network_mark(cx, cy, r, stroke, sw, node_fill, node_stroke=None, node_r=None, op=1.0):
+    """The kiwi network mark on its own: a triangle with a node on each corner."""
+    v = [(cx + r * math.sin(math.radians(a)), cy - r * math.cos(math.radians(a))) for a in (0, 120, 240)]
+    nr = node_r or r * 0.2
+    ns = f' stroke="{node_stroke}" stroke-width="{sw:.1f}"' if node_stroke else ""
+    return (f'<g opacity="{op}"><polygon points="{pts(v)}" fill="none" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linejoin="round"/>'
+            + "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{nr:.1f}" fill="{node_fill}"{ns}/>' for x, y in v) + "</g>")
+
+
 # ---------------------------------------------------------------- firebird geometry
 def _dir(theta):  # theta in degrees from straight up, clockwise
     t = math.radians(theta)
@@ -233,6 +242,9 @@ def d_lowpoly(W, H, dark, seed=7):
         polys.append(f'<polygon points="{pts(tp)}" fill="{col}" stroke="{col}" stroke-width="1.2" stroke-linejoin="round"/>')
     c.add("".join(polys))
     glow(c, bx, by, 1.0 * S, ok(0.9, 0.1, 80) if dark else ok(1, 0, 0), 0.35 if dark else 0.6)
+    ink = ok(0.30, 0.10, 35) if dark else ok(0.34, 0.11, 30)
+    c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.47 * S:.1f}" fill="none" stroke="{ink}" stroke-opacity="0.35" stroke-width="{5 * u:.1f}"/>')
+    c.add(network_mark(bx, by + 0.03 * S, 0.3 * S, ink, 9 * u, ink, node_r=0.075 * S))
     return c.svg()
 
 
@@ -284,6 +296,8 @@ def d_line(W, H, dark, seed=11):
     tips = [f["tip"] for f in bird]
     c.add("".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{9 * u:.1f}" fill="{bg}" stroke="{grad}" stroke-width="{sw * 0.8:.1f}"/>' for x, y in tips))
     c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.66 * S:.1f}" fill="{bg}" stroke="{grad}" stroke-width="{sw:.1f}"/>')
+    c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.5 * S:.1f}" fill="none" stroke="{grad}" stroke-width="{sw * 0.45:.1f}" stroke-opacity="0.6" stroke-dasharray="{6 * u:.1f} {10 * u:.1f}"/>')
+    c.add(network_mark(bx, by + 0.03 * S, 0.3 * S, grad, sw, bg, node_stroke=grad, node_r=0.075 * S))
     return c.svg()
 
 
