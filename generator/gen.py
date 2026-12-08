@@ -107,6 +107,15 @@ def pts(points):
     return " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
 
 
+def network_mark(cx, cy, r, stroke, sw, node_fill, node_stroke=None, node_r=None, op=1.0):
+    """The kiwi network mark on its own: a triangle with a node on each corner."""
+    v = [(cx + r * math.sin(math.radians(a)), cy - r * math.cos(math.radians(a))) for a in (0, 120, 240)]
+    nr = node_r or r * 0.2
+    ns = f' stroke="{node_stroke}" stroke-width="{sw:.1f}"' if node_stroke else ""
+    return (f'<g opacity="{op}"><polygon points="{pts(v)}" fill="none" stroke="{stroke}" stroke-width="{sw:.1f}" stroke-linejoin="round"/>'
+            + "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{nr:.1f}" fill="{node_fill}"{ns}/>' for x, y in v) + "</g>")
+
+
 # ---------------------------------------------------------------- firebird geometry
 def _dir(theta):  # theta in degrees from straight up, clockwise
     t = math.radians(theta)
@@ -233,7 +242,9 @@ def d_lowpoly(W, H, dark, seed=7):
         polys.append(f'<polygon points="{pts(tp)}" fill="{col}" stroke="{col}" stroke-width="1.2" stroke-linejoin="round"/>')
     c.add("".join(polys))
     glow(c, bx, by, 1.0 * S, ok(0.9, 0.1, 80) if dark else ok(1, 0, 0), 0.35 if dark else 0.6)
-    c.add(logo(bx, by, 1.18 * S, "classic"))
+    ink = ok(0.30, 0.10, 35) if dark else ok(0.34, 0.11, 30)
+    c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.47 * S:.1f}" fill="none" stroke="{ink}" stroke-opacity="0.35" stroke-width="{5 * u:.1f}"/>')
+    c.add(network_mark(bx, by + 0.03 * S, 0.3 * S, ink, 9 * u, ink, node_r=0.1 * S))
     return c.svg()
 
 
@@ -285,7 +296,8 @@ def d_line(W, H, dark, seed=11):
     tips = [f["tip"] for f in bird]
     c.add("".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{9 * u:.1f}" fill="{bg}" stroke="{grad}" stroke-width="{sw * 0.8:.1f}"/>' for x, y in tips))
     c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.66 * S:.1f}" fill="{bg}" stroke="{grad}" stroke-width="{sw:.1f}"/>')
-    c.add(logo(bx, by, 1.12 * S, "night" if dark else "classic"))
+    c.add(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{0.5 * S:.1f}" fill="none" stroke="{grad}" stroke-width="{sw * 0.45:.1f}" stroke-opacity="0.6" stroke-dasharray="{6 * u:.1f} {10 * u:.1f}"/>')
+    c.add(network_mark(bx, by + 0.03 * S, 0.3 * S, grad, sw, bg, node_stroke=grad, node_r=0.1 * S))
     return c.svg()
 
 
@@ -310,13 +322,11 @@ def d_slice(W, H, dark, hue, text=True):
         a = math.radians(i * 15 + 7.5)
         g.append(f'<line x1="{cx + math.sin(a) * R * 0.38:.1f}" y1="{cy - math.cos(a) * R * 0.38:.1f}" '
                  f'x2="{cx + math.sin(a) * R * 0.8:.1f}" y2="{cy - math.cos(a) * R * 0.8:.1f}" stroke-opacity="0.16"/>')
-    # network glyph, huge, in the core
-    s = R * 0.33 / 12
-    tri = [(cx, cy - 7 * s), (cx - 8 * s, cy + 7 * s), (cx + 8 * s, cy + 7 * s)]
-    g.append(f'<polygon points="{pts(tri)}" stroke-width="{sw * 1.6:.1f}" stroke-linejoin="round" stroke-opacity="0.85"/>')
     g.append("</g>")
     c.add("".join(g))
-    c.add("".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.9 * s:.1f}" fill="{bg}" stroke="{line}" stroke-width="{sw * 1.6:.1f}"/>' for x, y in tri))
+    # network mark, centered in the core and floating inside it (same gap to the ring on every side)
+    core = R * 0.33
+    c.add(network_mark(cx, cy, core * 0.66, line, sw * 1.6, bg, node_stroke=line, node_r=core * 0.17, op=0.9))
     if text:
         lx, ly, ls = W * 0.085, H * 0.5, 190 * u
         c.add(logo(lx + ls / 2, ly, ls, "classic", hue=hue))
@@ -330,9 +340,19 @@ def d_slice(W, H, dark, hue, text=True):
     return c.svg()
 
 
-def d_mesh(W, H, dark, seed=3):
+MESHES = {  # name: (hue at left, hue at right, logo hue, rainbow sweep)
+    "": (320, 200, NETWORK_HUE, False),          # the original: magenta -> blue
+    "ember": (5, 85, 50, False),
+    "forest": (115, 205, 150, False),
+    "rose": (330, 30, 355, False),
+    "rainbow": (0, 330, NETWORK_HUE, True),
+}
+
+
+def d_mesh(W, H, dark, h0=320, h1=200, logo_h=NETWORK_HUE, sweep=False, seed=3):
     rnd = random.Random(seed)
-    bg = ok(0.15, 0.03, 288) if dark else ok(0.975, 0.008, 290)
+    bh = hue_lerp(logo_h, 290, 0.5)
+    bg = ok(0.15, 0.03, bh) if dark else ok(0.975, 0.008, bh)
     c = Canvas(W, H, bg)
     u = c.u
     lx, ly, ls = W * 0.5, H * 0.5, 400 * u
@@ -356,9 +376,9 @@ def d_mesh(W, H, dark, seed=3):
             edges.add((min(a, b), max(a, b)))
 
     def col(x, y, Lx):
-        t = x / W
-        h = hue_lerp(320, 200, t)
-        return ok(Lx, 0.12, h)
+        t = min(1.0, max(0.0, x / W))
+        h = h0 + (h1 - h0) * t if sweep else hue_lerp(h0, h1, t)
+        return ok(Lx, 0.155, h)
 
     out = []
     for a, b in edges:
@@ -368,7 +388,7 @@ def d_mesh(W, H, dark, seed=3):
             continue
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
         fade = min(1, math.hypot(mx - lx, my - ly) / (0.7 * H))
-        op = (0.42 if dark else 0.34) * (1 - 0.55 * fade)
+        op = (0.55 if dark else 0.48) * (1 - 0.5 * fade)
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col(mx, my, 0.72 if dark else 0.58)}" '
                    f'stroke-opacity="{op:.2f}" stroke-width="{2 * u:.1f}"/>')
     for x, y in P:
@@ -382,15 +402,41 @@ def d_mesh(W, H, dark, seed=3):
         x, y = P[i]
         ang = math.atan2(y - ly, x - lx)
         sx, sy = lx + math.cos(ang) * ls * 0.5, ly + math.sin(ang) * ls * 0.5
-        out.append(f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="{ok(0.72 if dark else 0.55, 0.14, NETWORK_HUE)}" '
+        out.append(f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="{ok(0.72 if dark else 0.55, 0.14, logo_h)}" '
                    f'stroke-opacity="0.55" stroke-width="{2.4 * u:.1f}" stroke-dasharray="{8 * u:.1f} {8 * u:.1f}"/>')
     c.add("".join(out))
-    glow(c, lx, ly, ls * 1.25, ok(0.6, 0.16, NETWORK_HUE) if dark else ok(0.85, 0.08, NETWORK_HUE), 0.45 if dark else 0.5)
-    c.add(logo(lx, ly, ls, "classic"))
+    glow(c, lx, ly, ls * 1.25, ok(0.6, 0.16, logo_h) if dark else ok(0.85, 0.08, logo_h), 0.45 if dark else 0.5)
+    c.add(logo(lx, ly, ls, "classic", hue=logo_h))
     return c.svg()
 
 
 SPECTRUM = [22, 50, 85, 150, 192, 240, 295]
+
+
+def d_wheel(W, H, dark):
+    """12 network logos around the color wheel, linked to a hub logo in the middle."""
+    bg = ok(0.155, 0.02, 290) if dark else ok(0.975, 0.006, 290)
+    c = Canvas(W, H, bg)
+    u = c.u
+    cx, cy, R, size, hub = W * 0.5, H * 0.5, 0.355 * H, 180 * u, 330 * u
+    c.add(f'<rect width="{W}" height="{H}" fill="{c.radial([(0, ok(0.22, 0.05, 300) if dark else ok(1, 0, 0), 1), (1, bg, 0)], cx, cy, 0.8 * H)}"/>')
+    hues = [(NETWORK_HUE + 30 * i) % 360 for i in range(12)]
+    spots = [(cx + R * math.sin(math.radians(30 * i)), cy - R * math.cos(math.radians(30 * i))) for i in range(12)]
+    ring = ok(0.7, 0.04, 290) if dark else ok(0.6, 0.04, 290)
+    c.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R:.1f}" fill="none" stroke="{ring}" stroke-opacity="0.35" stroke-width="{2.4 * u:.1f}"/>')
+    c.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R * 1.32:.1f}" fill="none" stroke="{ring}" stroke-opacity="0.12" stroke-width="{2 * u:.1f}"/>')
+    for (x, y), h in zip(spots, hues):  # spokes
+        ang = math.atan2(y - cy, x - cx)
+        x1, y1 = cx + math.cos(ang) * hub * 0.56, cy + math.sin(ang) * hub * 0.56
+        x2, y2 = x - math.cos(ang) * size * 0.56, y - math.sin(ang) * size * 0.56
+        c.add(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{ok(0.75 if dark else 0.6, 0.13, h)}" '
+              f'stroke-opacity="0.6" stroke-width="{2.6 * u:.1f}" stroke-dasharray="{8 * u:.1f} {9 * u:.1f}" stroke-linecap="round"/>')
+    for (x, y), h in zip(spots, hues):
+        glow(c, x, y, size * 0.95, ok(0.65, 0.15, h) if dark else ok(0.9, 0.07, h), 0.3 if dark else 0.55)
+        c.add(logo(x, y, size, "classic", hue=h))
+    glow(c, cx, cy, hub * 1.2, ok(0.6, 0.16, NETWORK_HUE) if dark else ok(0.88, 0.07, NETWORK_HUE), 0.45 if dark else 0.6)
+    c.add(logo(cx, cy, hub, "classic"))
+    return c.svg()
 
 
 def d_spectrum(W, H, dark):
@@ -407,14 +453,12 @@ def d_spectrum(W, H, dark):
     for i, h in enumerate(SPECTRUM):
         x = x0 + i * (size + gap)
         c.add(logo(x, cy, size, "classic", hue=h))
-        # reflection
-        c.add(f'<g opacity="{0.16 if dark else 0.12}" transform="translate(0 {2 * cy + size * 1.12:.1f}) scale(1 -1)">{logo(x, cy, size, "classic", hue=h)}</g>')
-    c.add(f'<rect x="0" y="{cy + size * 0.56:.1f}" width="{W}" height="{H - cy:.1f}" fill="{c.linear([(0, bg, 0.55), (0.35, bg, 0.95), (1, bg, 1)], 0, cy + size * 0.56, 0, cy + size * 1.4)}"/>')
     return c.svg()
 
 
-RIPPLES = {  # name: (hue, tone)
-    "violet": (295, 1.0), "ember": (50, 1.0), "teal": (192, 1.0), "crimson": (22, 1.0), "graphite": (255, 0.1),
+RIPPLES = {  # name: (hue, tone) - the spectrum colors plus graphite
+    "violet": (295, 1.0), "ember": (50, 1.0), "teal": (192, 1.0), "crimson": (22, 1.0),
+    "honey": (85, 1.0), "forest": (150, 1.0), "ocean": (240, 1.0), "graphite": (255, 0.1),
 }
 
 
@@ -440,78 +484,6 @@ def d_ripple(W, H, dark, hue, tone):
     return c.svg()
 
 
-# ---------------------------------------------------------------- low-res / pixel (raster)
-BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
-
-
-def hex_rgb(hx):
-    return tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5))
-
-
-def d_pixel(W, H, dark, out_png, seed=5):
-    rnd = random.Random(seed)
-    px = max(4, round(20 * H / 2160))         # size of one "pixel"
-    w, h = math.ceil(W / px), math.ceil(H / px)
-    horizon = int(h * 0.64)
-    if dark:
-        sky = [(0.15, 0.04, 285), (0.22, 0.07, 295), (0.32, 0.11, 315), (0.46, 0.15, 350), (0.66, 0.16, 40), (0.80, 0.14, 70)]
-        sea = [(0.20, 0.05, 300), (0.12, 0.03, 285)]
-    else:
-        sky = [(0.80, 0.06, 265), (0.86, 0.06, 300), (0.90, 0.06, 340), (0.92, 0.08, 40), (0.94, 0.09, 75)]
-        sea = [(0.82, 0.06, 290), (0.70, 0.07, 290)]
-    sky_cols = [np.array(hex_rgb(ok(*s))) for s in sky]
-    sea_cols = [np.array(hex_rgb(ok(*s))) for s in sea]
-    img = np.zeros((h, w, 3), np.uint8)
-
-    def banded(cols, t, x, y):
-        n = len(cols) - 1
-        v = min(max(t, 0), 0.9999) * n
-        i = int(v)
-        f = v - i
-        return cols[i + 1] if f > BAYER[y % 4, x % 4] else cols[i]
-
-    for y in range(h):
-        for x in range(w):
-            if y < horizon:
-                img[y, x] = banded(sky_cols, (y / horizon) ** 1.25, x, y)
-            else:
-                img[y, x] = banded(sea_cols, (y - horizon) / (h - horizon), x, y)
-    # stars / clouds
-    if dark:
-        for _ in range(int(w * h / 180)):
-            x, y = rnd.randrange(w), rnd.randrange(int(horizon * 0.7))
-            img[y, x] = hex_rgb(ok(0.95, 0.03, rnd.choice([80, 295, 220])))
-    else:
-        cloud = np.array(hex_rgb(ok(0.98, 0.015, 60)))
-        for _ in range(7):
-            cx0, cy0, ln = rnd.randrange(w), rnd.randrange(int(horizon * 0.15), int(horizon * 0.7)), rnd.randrange(10, 26)
-            for dy, (a, b) in enumerate(((3, ln - 3), (0, ln))):
-                img[cy0 + dy, max(0, cx0 + a):min(w, cx0 + b)] = cloud
-    # the sun = kiwi network logo, rising, rendered small and hard-edged
-    ls = int(h * 0.42) | 1
-    tmp = os.path.join(ROOT, ".logo-tmp.png")
-    svg = k.render("network", style="classic", hue=NETWORK_HUE if dark else 300, size=ls)
-    subprocess.run(["rsvg-convert", "-w", str(ls), "-h", str(ls), "-o", tmp], input=svg.encode(), check=True)
-    lg = np.asarray(Image.open(tmp).convert("RGBA"))
-    os.remove(tmp)
-    ox, oy = w // 2 - ls // 2, horizon - int(ls * 0.62)
-    for y in range(ls):
-        for x in range(ls):
-            if lg[y, x, 3] > 140 and 0 <= oy + y < horizon and 0 <= ox + x < w:
-                img[oy + y, ox + x] = lg[y, x, :3]
-    # reflection stripes on the water
-    refl = [np.array(hex_rgb(ok(0.80, 0.14, 300))), np.array(hex_rgb(ok(0.66, 0.15, 300)))] if dark else \
-           [np.array(hex_rgb(ok(0.62, 0.14, 300))), np.array(hex_rgb(ok(0.72, 0.12, 300)))]
-    for i, y in enumerate(range(horizon + 2, h, 3)):
-        span = int(ls * 0.5 * (1 - (y - horizon) / (h - horizon) * 0.75))
-        jit = rnd.randrange(-2, 3)
-        img[y, max(0, w // 2 - span + jit):min(w, w // 2 + span + jit)] = refl[i % 2]
-    # horizon line + birds (three pixel "v"s)
-    img[horizon, :] = np.array(hex_rgb(ok(0.85, 0.12, 70) if dark else ok(0.6, 0.12, 300)))
-    big = Image.fromarray(img).resize((w * px, h * px), Image.NEAREST).crop((0, 0, W, H))
-    big.save(out_png, optimize=True)
-
-
 # ---------------------------------------------------------------- driver
 def jobs():
     out = []
@@ -521,11 +493,13 @@ def jobs():
         out.append(("firebird-line", mode, lambda W, H, d=dark: d_line(W, H, d)))
         for name, hue in (("violet", NETWORK_HUE), ("ember", 50)):
             out.append((f"kiwi-slice-{name}", mode, lambda W, H, d=dark, hh=hue: d_slice(W, H, d, hh)))
-        out.append(("network-mesh", mode, lambda W, H, d=dark: d_mesh(W, H, d)))
+        for name, (h0, h1, lh, sw) in MESHES.items():
+            out.append((f"network-mesh{'-' + name if name else ''}", mode,
+                        lambda W, H, d=dark, a=h0, b=h1, l=lh, s=sw: d_mesh(W, H, d, a, b, l, s)))
         out.append(("kiwi-spectrum", mode, lambda W, H, d=dark: d_spectrum(W, H, d)))
+        out.append(("kiwi-wheel", mode, lambda W, H, d=dark: d_wheel(W, H, d)))
         for name, (hue, tone) in RIPPLES.items():
             out.append((f"ripple-{name}", mode, lambda W, H, d=dark, hh=hue, tt=tone: d_ripple(W, H, d, hh, tt)))
-        out.append(("pixel-dawn", mode, ("raster", dark)))
     return out
 
 
@@ -548,11 +522,6 @@ def main(argv=None):
             continue
         base = f"{name}-{mode}"
         png = os.path.join(png_dir, base + ".png")
-        if isinstance(fn, tuple):
-            if not a.svg_only:
-                d_pixel(W, H, fn[1], png)
-                print("png", png)
-            continue
         svg = fn(W, H)
         if res == "3840x2160":
             with open(os.path.join(svg_dir, base + ".svg"), "w") as fh:

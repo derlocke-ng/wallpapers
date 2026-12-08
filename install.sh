@@ -38,16 +38,24 @@ declare -A NAMES=(
     [kiwi-slice-violet]="Kiwi Slice Violet"
     [kiwi-slice-ember]="Kiwi Slice Ember"
     [network-mesh]="Kiwi Network Mesh"
+    [network-mesh-ember]="Kiwi Network Mesh Ember"
+    [network-mesh-forest]="Kiwi Network Mesh Forest"
+    [network-mesh-rose]="Kiwi Network Mesh Rose"
+    [network-mesh-rainbow]="Kiwi Network Mesh Rainbow"
     [kiwi-spectrum]="Kiwi Spectrum"
-    [pixel-dawn]="Pixel Dawn"
+    [kiwi-wheel]="Kiwi Wheel"
     [ripple-violet]="Ripple Violet"
     [ripple-ember]="Ripple Ember"
     [ripple-teal]="Ripple Teal"
     [ripple-crimson]="Ripple Crimson"
+    [ripple-honey]="Ripple Honey"
+    [ripple-forest]="Ripple Forest"
+    [ripple-ocean]="Ripple Ocean"
     [ripple-graphite]="Ripple Graphite"
 )
-ORDER=(firebird-lowpoly firebird-line kiwi-slice-violet kiwi-slice-ember network-mesh kiwi-spectrum
-       pixel-dawn ripple-violet ripple-ember ripple-teal ripple-crimson ripple-graphite)
+ORDER=(firebird-lowpoly firebird-line kiwi-slice-violet kiwi-slice-ember
+       network-mesh network-mesh-ember network-mesh-forest network-mesh-rose network-mesh-rainbow kiwi-spectrum kiwi-wheel
+       ripple-violet ripple-ember ripple-teal ripple-crimson ripple-honey ripple-forest ripple-ocean ripple-graphite)
 
 kde_dir() { echo "$KDE/Phoenix-${1}"; }
 
