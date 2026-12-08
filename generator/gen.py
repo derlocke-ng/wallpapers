@@ -322,13 +322,11 @@ def d_slice(W, H, dark, hue, text=True):
         a = math.radians(i * 15 + 7.5)
         g.append(f'<line x1="{cx + math.sin(a) * R * 0.38:.1f}" y1="{cy - math.cos(a) * R * 0.38:.1f}" '
                  f'x2="{cx + math.sin(a) * R * 0.8:.1f}" y2="{cy - math.cos(a) * R * 0.8:.1f}" stroke-opacity="0.16"/>')
-    # network glyph, huge, in the core
-    s = R * 0.33 / 12
-    tri = [(cx, cy - 7 * s), (cx - 8 * s, cy + 7 * s), (cx + 8 * s, cy + 7 * s)]
-    g.append(f'<polygon points="{pts(tri)}" stroke-width="{sw * 1.6:.1f}" stroke-linejoin="round" stroke-opacity="0.85"/>')
     g.append("</g>")
     c.add("".join(g))
-    c.add("".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.9 * s:.1f}" fill="{bg}" stroke="{line}" stroke-width="{sw * 1.6:.1f}"/>' for x, y in tri))
+    # network mark, centered in the core and floating inside it (same gap to the ring on every side)
+    core = R * 0.33
+    c.add(network_mark(cx, cy, core * 0.66, line, sw * 1.6, bg, node_stroke=line, node_r=core * 0.075, op=0.9))
     if text:
         lx, ly, ls = W * 0.085, H * 0.5, 190 * u
         c.add(logo(lx + ls / 2, ly, ls, "classic", hue=hue))
