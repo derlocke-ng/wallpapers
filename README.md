@@ -1,0 +1,78 @@
+# wallpapers
+
+Wallpapers for **phoenix-desktop**, powered by **kiwi network**. 12 designs,
+each in a dark and a light variant, at 3840×2160 (4K UHD).
+
+Every design carries the kiwi network logo, built from the same geometry and
+colors as [kiwi-icons](https://github.com/derlocke-ng/kiwi-icons). Click a
+preview for the full 4K file.
+
+| dark | light | |
+|:-:|:-:|---|
+| <a href="3840x2160/firebird-lowpoly-dark.png"><img src="previews/firebird-lowpoly-dark.jpg" width="400" alt="Firebird Low-Poly, dark"></a> | <a href="3840x2160/firebird-lowpoly-light.png"><img src="previews/firebird-lowpoly-light.jpg" width="400" alt="Firebird Low-Poly, light"></a> | **Firebird Low-Poly**<br>`firebird-lowpoly`<br>Faceted firebird rising around the kiwi network logo, fire running from gold to violet. |
+| <a href="3840x2160/firebird-line-dark.png"><img src="previews/firebird-line-dark.jpg" width="400" alt="Firebird Line Art, dark"></a> | <a href="3840x2160/firebird-line-light.png"><img src="previews/firebird-line-light.jpg" width="400" alt="Firebird Line Art, light"></a> | **Firebird Line Art**<br>`firebird-line`<br>The same firebird as line art; feather tips are network nodes, on a faint constellation. |
+| <a href="3840x2160/kiwi-slice-violet-dark.png"><img src="previews/kiwi-slice-violet-dark.jpg" width="400" alt="Kiwi Slice Violet, dark"></a> | <a href="3840x2160/kiwi-slice-violet-light.png"><img src="previews/kiwi-slice-violet-light.jpg" width="400" alt="Kiwi Slice Violet, light"></a> | **Kiwi Slice Violet**<br>`kiwi-slice-violet`<br>A giant kiwi cross-section with the network mark in its core, plus the phoenix wordmark. |
+| <a href="3840x2160/kiwi-slice-ember-dark.png"><img src="previews/kiwi-slice-ember-dark.jpg" width="400" alt="Kiwi Slice Ember, dark"></a> | <a href="3840x2160/kiwi-slice-ember-light.png"><img src="previews/kiwi-slice-ember-light.jpg" width="400" alt="Kiwi Slice Ember, light"></a> | **Kiwi Slice Ember**<br>`kiwi-slice-ember`<br>Same, in phoenix ember. |
+| <a href="3840x2160/network-mesh-dark.png"><img src="previews/network-mesh-dark.jpg" width="400" alt="Kiwi Network Mesh, dark"></a> | <a href="3840x2160/network-mesh-light.png"><img src="previews/network-mesh-light.jpg" width="400" alt="Kiwi Network Mesh, light"></a> | **Kiwi Network Mesh**<br>`network-mesh`<br>A mesh of nodes fading out from the logo, shifting from magenta to blue. |
+| <a href="3840x2160/kiwi-spectrum-dark.png"><img src="previews/kiwi-spectrum-dark.jpg" width="400" alt="Kiwi Spectrum, dark"></a> | <a href="3840x2160/kiwi-spectrum-light.png"><img src="previews/kiwi-spectrum-light.jpg" width="400" alt="Kiwi Spectrum, light"></a> | **Kiwi Spectrum**<br>`kiwi-spectrum`<br>The network logo in seven family colors, with a soft reflection. |
+| <a href="3840x2160/pixel-dawn-dark.png"><img src="previews/pixel-dawn-dark.jpg" width="400" alt="Pixel Dawn, dark"></a> | <a href="3840x2160/pixel-dawn-light.png"><img src="previews/pixel-dawn-light.jpg" width="400" alt="Pixel Dawn, light"></a> | **Pixel Dawn**<br>`pixel-dawn`<br>Low-res pixel art: the kiwi logo rising over the water like a sun. |
+| <a href="3840x2160/ripple-violet-dark.png"><img src="previews/ripple-violet-dark.jpg" width="400" alt="Ripple Violet, dark"></a> | <a href="3840x2160/ripple-violet-light.png"><img src="previews/ripple-violet-light.jpg" width="400" alt="Ripple Violet, light"></a> | **Ripple Violet**<br>`ripple-violet`<br>Minimal: the logo with fading rings. Kiwi network violet. |
+| <a href="3840x2160/ripple-ember-dark.png"><img src="previews/ripple-ember-dark.jpg" width="400" alt="Ripple Ember, dark"></a> | <a href="3840x2160/ripple-ember-light.png"><img src="previews/ripple-ember-light.jpg" width="400" alt="Ripple Ember, light"></a> | **Ripple Ember**<br>`ripple-ember`<br>Ripple in ember orange. |
+| <a href="3840x2160/ripple-teal-dark.png"><img src="previews/ripple-teal-dark.jpg" width="400" alt="Ripple Teal, dark"></a> | <a href="3840x2160/ripple-teal-light.png"><img src="previews/ripple-teal-light.jpg" width="400" alt="Ripple Teal, light"></a> | **Ripple Teal**<br>`ripple-teal`<br>Ripple in teal. |
+| <a href="3840x2160/ripple-crimson-dark.png"><img src="previews/ripple-crimson-dark.jpg" width="400" alt="Ripple Crimson, dark"></a> | <a href="3840x2160/ripple-crimson-light.png"><img src="previews/ripple-crimson-light.jpg" width="400" alt="Ripple Crimson, light"></a> | **Ripple Crimson**<br>`ripple-crimson`<br>Ripple in crimson. |
+| <a href="3840x2160/ripple-graphite-dark.png"><img src="previews/ripple-graphite-dark.jpg" width="400" alt="Ripple Graphite, dark"></a> | <a href="3840x2160/ripple-graphite-light.png"><img src="previews/ripple-graphite-light.jpg" width="400" alt="Ripple Graphite, light"></a> | **Ripple Graphite**<br>`ripple-graphite`<br>Ripple in neutral graphite. |
+
+## Install
+
+```bash
+git clone https://github.com/derlocke-ng/wallpapers
+cd wallpapers
+./install.sh                  # current user
+sudo ./install.sh --system    # all users, e.g. in the phoenix-desktop image
+./install.sh --uninstall      # remove again (add --system for the system install)
+```
+
+`install.sh` copies the PNGs to `backgrounds/phoenix/` under
+`~/.local/share` (or `/usr/share` with `--system`) and registers each design
+as **one** wallpaper with both variants:
+
+- **GNOME:** `gnome-background-properties/phoenix-wallpapers.xml` with
+  `filename` + `filename-dark`, so the wallpaper switches with
+  Settings › Appearance › Style.
+- **KDE Plasma 6:** a wallpaper package per design in `wallpapers/Phoenix-*/`
+  with `images/` and `images_dark/`, so it follows the color scheme.
+
+Anywhere else (Xfce, Hyprland, Sway, feh, swaybg, …) just point to a file:
+
+```bash
+swaybg -m fill -i ~/.local/share/backgrounds/phoenix/firebird-lowpoly-dark.png
+```
+
+## Other resolutions
+
+Everything is generated from code, so any size is one command away. 
+Designs scale to the height and stay centered, so ultrawide and 16:10 work too.
+
+```bash
+python3 generator/gen.py --size 2560x1440      # writes 2560x1440/*.png
+python3 generator/gen.py --size 3840x2400      # 16:10
+python3 generator/gen.py --size 5120x2880 --only firebird
+```
+
+Needs `python3` with `numpy`, `scipy` and `Pillow`, and `rsvg-convert`
+(Fedora: `librsvg2-tools`, Debian/Ubuntu: `librsvg2-bin`). The Kiwi Slice
+wordmark uses the Inter font.
+
+Colors are OKLCH-based, like the kiwi icons: change a hue in
+`generator/gen.py` (for example the `RIPPLES` table or `SPECTRUM`) and re-run
+to get new colorways.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `3840x2160/<design>-<dark\|light>.png` | The wallpapers |
+| `svg/<design>-<dark\|light>.svg` | Vector sources (all designs except the pixel-art one) |
+| `previews/` | Small JPGs for this README |
+| `generator/gen.py` | Generates everything; `generator/kiwi_icon.py` is the logo kit from kiwi-icons |
+| `install.sh` | Installs for GNOME, KDE and everything else |
