@@ -423,9 +423,15 @@ def d_mesh(W, H, dark, h0=320, h1=200, logo_h=NETWORK_HUE, sweep=False, seed=3, 
         rr = (7 + 6 * (1 - fade)) * u
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rr:.1f}" fill="{bg}" stroke="{col(x, y, 0.78 if dark else 0.55)}" '
                    f'stroke-opacity="{0.85 - 0.5 * fade:.2f}" stroke-width="{2.6 * u:.1f}"/>')
-    # spokes from logo to nearest nodes
+    # spokes from the logo: the nearest node in each of 8 directions, so they go all the way round
     d = np.hypot(P[:, 0] - lx, P[:, 1] - ly)
-    for i in np.argsort(d)[:7]:
+    sector = (np.floor((np.degrees(np.arctan2(P[:, 1] - ly, P[:, 0] - lx)) + 22.5) % 360 / 45)).astype(int)
+    spokes = []
+    for sct in range(8):
+        idx = np.where(sector == sct)[0]
+        if len(idx):
+            spokes.append(idx[np.argmin(d[idx])])
+    for i in spokes:
         x, y = P[i]
         ang = math.atan2(y - ly, x - lx)
         sx, sy = lx + math.cos(ang) * ls * 0.5, ly + math.sin(ang) * ls * 0.5
