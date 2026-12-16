@@ -65,13 +65,25 @@ declare -A NAMES=(
     [ripple-forest]="Ripple Forest"
     [ripple-ocean]="Ripple Ocean"
     [ripple-graphite]="Ripple Graphite"
+    [soft-kiwi-slice-ember]="Soft Kiwi Slice Ember"
+    [soft-kiwi-slice-kiwi]="Soft Kiwi Slice Kiwi"
+    [soft-kiwi-slice-violet]="Soft Kiwi Slice Violet"
+    [soft-kiwi-slice-teal]="Soft Kiwi Slice Teal"
+    [soft-kiwi-slice-rose]="Soft Kiwi Slice Rose"
+    [soft-kiwi-slice-honey]="Soft Kiwi Slice Honey"
+    [soft-kiwi-duo]="Soft Kiwi Duo"
+    [soft-kiwi-scatter]="Soft Kiwi Scatter"
+    [soft-kiwi-hills]="Soft Kiwi Hills"
+    [soft-kiwi-seeds]="Soft Kiwi Seeds"
 )
 ORDER=(firebird-lowpoly firebird-line kiwi-slice-violet kiwi-slice-ember
        network-mesh network-mesh-ember network-mesh-forest network-mesh-rose network-mesh-rainbow
        network-mesh-rainbow-crimson network-mesh-rainbow-ember network-mesh-rainbow-honey
        network-mesh-rainbow-forest network-mesh-rainbow-teal network-mesh-rainbow-ocean
        kiwi-spectrum kiwi-wheel
-       ripple-violet ripple-ember ripple-teal ripple-crimson ripple-honey ripple-forest ripple-ocean ripple-graphite)
+       ripple-violet ripple-ember ripple-teal ripple-crimson ripple-honey ripple-forest ripple-ocean ripple-graphite
+       soft-kiwi-slice-ember soft-kiwi-slice-kiwi soft-kiwi-slice-violet soft-kiwi-slice-teal soft-kiwi-slice-rose
+       soft-kiwi-slice-honey soft-kiwi-duo soft-kiwi-scatter soft-kiwi-hills soft-kiwi-seeds)
 
 # App wallpapers: apps/<RES>/<icon>-<ripple|mesh>-<dark|light>.png
 declare -A APP_LABELS=(

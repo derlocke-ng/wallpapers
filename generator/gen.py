@@ -518,6 +518,166 @@ def d_ripple(W, H, dark, hue, tone, glyph="network"):
 
 
 # ---------------------------------------------------------------- driver
+# ---------------------------------------------------------------- soft series
+# Mid-tone wallpapers: "light" = mid (a colored-paper tone), "dark" = dim (a bit darker,
+# never black). Kiwi fruit only: slices, seeds, halves. No logos, no text.
+def soft_bg(dark, hue, chroma=0.055):
+    return ok(0.31 if dark else 0.50, chroma * (0.85 if dark else 1.0), hue)
+
+
+def soft_line(dark, hue):
+    return ok(0.80 if dark else 0.92, 0.07 if dark else 0.045, hue)
+
+
+def line_slice(cx, cy, R, line, sw, seeds=12, rot=0.0, outer=True, op=1.0):
+    """A kiwi cross-section as line art: skin, flesh edge, fibres, seeds, core with rays."""
+    g = [f'<g fill="none" stroke="{line}" stroke-width="{sw:.1f}" stroke-linecap="round" opacity="{op}">']
+    rings = [(1.0, 0.6), (0.86, 0.85)] + ([(1.16, 0.2), (1.32, 0.1)] if outer else [])
+    for rr, o in rings:
+        g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R * rr:.1f}" stroke-opacity="{o}"/>')
+    g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R * 0.33:.1f}" stroke-opacity="0.8"/>')
+    for i in range(seeds):
+        a = rot + i * 360 / seeds
+        sx, sy = cx + math.sin(math.radians(a)) * R * 0.6, cy - math.cos(math.radians(a)) * R * 0.6
+        g.append(f'<ellipse cx="{sx:.1f}" cy="{sy:.1f}" rx="{R * 0.035:.1f}" ry="{R * 0.06:.1f}" '
+                 f'transform="rotate({a:.1f} {sx:.1f} {sy:.1f})" stroke-opacity="0.8"/>')
+    for i in range(seeds * 2):  # fibres between the seeds
+        a = math.radians(rot + (i + 0.5) * 180 / seeds)
+        g.append(f'<line x1="{cx + math.sin(a) * R * 0.38:.1f}" y1="{cy - math.cos(a) * R * 0.38:.1f}" '
+                 f'x2="{cx + math.sin(a) * R * 0.8:.1f}" y2="{cy - math.cos(a) * R * 0.8:.1f}" stroke-opacity="0.3"/>')
+    for i in range(seeds):  # short rays inside the core
+        a = math.radians(rot + i * 360 / seeds)
+        g.append(f'<line x1="{cx + math.sin(a) * R * 0.1:.1f}" y1="{cy - math.cos(a) * R * 0.1:.1f}" '
+                 f'x2="{cx + math.sin(a) * R * 0.26:.1f}" y2="{cy - math.cos(a) * R * 0.26:.1f}" stroke-opacity="0.35"/>')
+    g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R * 0.045:.1f}" stroke-opacity="0.6"/></g>')
+    return "".join(g)
+
+
+def fill_slice(cx, cy, R, hue, rot=0.0, dl=0.0, seeds=14, sw=1.0):
+    """A kiwi cross-section as a flat, muted illustration."""
+    skin, flesh, inner, core, ink = (ok(0.40 + dl, 0.07, hue_lerp(hue, 60, 0.25)), ok(0.66 + dl, 0.11, hue),
+                                     ok(0.74 + dl, 0.10, hue), ok(0.90 + dl * 0.6, 0.035, hue), ok(0.24 + dl * 0.5, 0.05, hue))
+    g = [f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R:.1f}" fill="{skin}"/>',
+         f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R * 0.93:.1f}" fill="{flesh}"/>',
+         f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R * 0.62:.1f}" fill="{inner}"/>',
+         f'<g stroke="{core}" stroke-opacity="0.45" stroke-width="{sw * R * 0.012:.2f}" stroke-linecap="round">']
+    for i in range(seeds * 2):
+        a = math.radians(rot + (i + 0.5) * 180 / seeds)
+        g.append(f'<line x1="{cx + math.sin(a) * R * 0.3:.1f}" y1="{cy - math.cos(a) * R * 0.3:.1f}" '
+                 f'x2="{cx + math.sin(a) * R * 0.86:.1f}" y2="{cy - math.cos(a) * R * 0.86:.1f}"/>')
+    g.append(f'</g><g fill="{ink}">')
+    for i in range(seeds):
+        a = rot + i * 360 / seeds
+        for rr, k_ in ((0.47, 1.0), (0.36, 0.8)) if i % 2 == 0 else ((0.44, 1.0),):
+            sx, sy = cx + math.sin(math.radians(a)) * R * rr, cy - math.cos(math.radians(a)) * R * rr
+            g.append(f'<ellipse cx="{sx:.1f}" cy="{sy:.1f}" rx="{R * 0.022 * k_:.2f}" ry="{R * 0.043 * k_:.2f}" '
+                     f'transform="rotate({a:.1f} {sx:.1f} {sy:.1f})"/>')
+    g.append(f'</g><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{R * 0.24:.1f}" fill="{core}"/>')
+    return "".join(g)
+
+
+SOFT_SLICES = {"ember": 50, "kiwi": 128, "violet": 295, "teal": 192, "rose": 355, "honey": 85}
+
+
+def d_soft_slice(W, H, dark, hue):
+    """The giant line-art kiwi of Kiwi Slice, on a mid-tone ground, nothing else."""
+    bg = soft_bg(dark, hue)
+    c = Canvas(W, H, bg)
+    cx, cy, R = W * 0.74, H * 0.5, 1.02 * H
+    c.add(f'<rect width="{W}" height="{H}" fill="{c.radial([(0, ok(0.40 if dark else 0.60, 0.075, hue), 1), (1, bg, 0)], cx, cy, R * 1.15)}"/>')
+    c.add(line_slice(cx, cy, R, soft_line(dark, hue), 4.4 * c.u))
+    return c.svg()
+
+
+def d_soft_duo(W, H, dark, h1=128, h2=50):
+    """Two giant line-art kiwis overlapping from opposite corners."""
+    bh = hue_lerp(h1, h2, 0.5)
+    bg = soft_bg(dark, bh, 0.04)
+    c = Canvas(W, H, bg)
+    for (cx, cy, hue, rot) in ((W * 0.2, H * 1.02, h1, 8), (W * 0.83, H * -0.05, h2, 0)):
+        R = 0.92 * H
+        c.add(f'<rect width="{W}" height="{H}" fill="{c.radial([(0, ok(0.40 if dark else 0.60, 0.085, hue), 0.95), (1, bg, 0)], cx, cy, R * 1.25)}"/>')
+    for (cx, cy, hue, rot) in ((W * 0.2, H * 1.02, h1, 8), (W * 0.83, H * -0.05, h2, 0)):
+        c.add(line_slice(cx, cy, 0.92 * H, soft_line(dark, hue), 4.4 * c.u, rot=rot))
+    return c.svg()
+
+
+def d_soft_scatter(W, H, dark, seed=21):
+    """Flat kiwi slices in many colors, scattered and cropped by the edges."""
+    rnd = random.Random(seed)
+    bg = soft_bg(dark, 300, 0.035)
+    c = Canvas(W, H, bg)
+    u = c.u
+    hues = [128, 128, 50, 85, 150, 192, 22, 295, 355, 128, 240]
+    placed, tries = [], 0
+    while tries < 6000 and len(placed) < 46:
+        tries += 1
+        r = rnd.choice([330, 250, 200, 160, 130, 110, 90, 90]) * u
+        x, y = rnd.uniform(-0.3 * r, W + 0.3 * r), rnd.uniform(-0.3 * r, H + 0.3 * r)
+        if all(math.hypot(x - a, y - b) > (r + q) * 1.16 for a, b, q in placed):
+            placed.append((x, y, r))
+    dl = -0.10 if dark else 0.0
+    for i, (x, y, r) in enumerate(sorted(placed, key=lambda t: -t[2])):
+        c.add(f'<circle cx="{x + r * 0.05:.1f}" cy="{y + r * 0.07:.1f}" r="{r:.1f}" fill="#000" fill-opacity="0.13"/>')
+        c.add(fill_slice(x, y, r, rnd.choice(hues), rot=rnd.uniform(0, 360), dl=dl, seeds=rnd.choice([12, 14, 16])))
+    return c.svg()
+
+
+def d_soft_hills(W, H, dark):
+    """Dusk: a kiwi-slice sun setting behind hills that are kiwi halves lying face down."""
+    top, low = (ok(0.30, 0.06, 285), ok(0.50, 0.10, 20)) if dark else (ok(0.50, 0.07, 280), ok(0.72, 0.10, 45))
+    c = Canvas(W, H, top)
+    u = c.u
+    c.add(f'<rect width="{W}" height="{H}" fill="{c.linear([(0, top, 1), (0.55, ok(0.40 if dark else 0.60, 0.09, 340), 1), (1, low, 1)], 0, 0, 0, H * 0.78)}"/>')
+    sx, sy, sr = W * 0.62, H * 0.60, 0.30 * H
+    glow(c, sx, sy, sr * 2.4, ok(0.85, 0.11, 70), 0.42 if dark else 0.5)
+    c.add(fill_slice(sx, sy, sr, 85, rot=10, dl=-0.03 if dark else 0.05, seeds=16))
+    # hills, back to front: (center x, base y, radius x, radius y, hue, lightness)
+    hills = [(0.20, 0.80, 0.42, 0.26, 300, 0.42), (0.86, 0.82, 0.36, 0.22, 320, 0.40), (0.50, 0.90, 0.40, 0.24, 280, 0.34),
+             (0.05, 0.98, 0.34, 0.30, 275, 0.28), (0.97, 1.0, 0.40, 0.27, 285, 0.26), (0.55, 1.08, 0.50, 0.22, 270, 0.21)]
+    for hx, hy, rx, ry, hue, L in hills:
+        L = L - 0.07 if dark else L
+        X, Y, RX, RY = hx * W, hy * H, rx * W, ry * H
+        d = f"M{X - RX:.1f} {Y:.1f}A{RX:.1f} {RY:.1f} 0 0 1 {X + RX:.1f} {Y:.1f}L{X + RX:.1f} {H + 10}L{X - RX:.1f} {H + 10}Z"
+        c.add(f'<path d="{d}" fill="{ok(L, 0.06, hue)}"/>')
+        d2 = f"M{X - RX * 0.93:.1f} {Y:.1f}A{RX * 0.93:.1f} {RY * 0.9:.1f} 0 0 1 {X + RX * 0.93:.1f} {Y:.1f}"
+        c.add(f'<path d="{d2}" fill="none" stroke="{ok(L + 0.16, 0.08, hue)}" stroke-opacity="0.55" stroke-width="{3 * u:.1f}"/>')
+    return c.svg()
+
+
+def d_soft_seeds(W, H, dark, hue=128):
+    """Kiwi seeds in a sunflower spiral, growing out of one corner."""
+    bg = soft_bg(dark, hue, 0.05)
+    c = Canvas(W, H, bg)
+    u = c.u
+    cx, cy = W * 0.70, H * 0.46
+    c.add(f'<rect width="{W}" height="{H}" fill="{c.radial([(0, ok(0.42 if dark else 0.63, 0.09, hue), 1), (1, bg, 0)], cx, cy, H * 1.0)}"/>')
+    light, ink = soft_line(dark, hue), ok(0.20 if dark else 0.27, 0.05, hue)
+    c.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{120 * u:.1f}" fill="{light}" fill-opacity="0.9"/>')
+    out, golden = [], math.pi * (3 - math.sqrt(5))
+    for i in range(8, 3400):
+        r = 34 * u * math.sqrt(i) * 1.5
+        a = i * golden
+        x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+        if x < -60 * u or y < -60 * u or x > W + 60 * u or y > H + 60 * u:
+            continue
+        k_ = 0.75 + 1.1 * min(1.0, r / (1.6 * H))
+        op = max(0.10, 0.95 - 0.62 * r / (0.9 * H))
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{11 * u * k_:.1f}" ry="{22 * u * k_:.1f}" fill="{ink if i % 3 else light}" '
+                   f'fill-opacity="{op:.2f}" transform="rotate({math.degrees(a) + 90:.1f} {x:.1f} {y:.1f})"/>')
+    c.add("".join(out))
+    return c.svg()
+
+
+def soft_jobs(mode, dark):
+    out = [(f"soft-kiwi-slice-{n}", mode, lambda W, H, d=dark, hh=h: d_soft_slice(W, H, d, hh)) for n, h in SOFT_SLICES.items()]
+    out += [("soft-kiwi-duo", mode, lambda W, H, d=dark: d_soft_duo(W, H, d)),
+            ("soft-kiwi-scatter", mode, lambda W, H, d=dark: d_soft_scatter(W, H, d)),
+            ("soft-kiwi-hills", mode, lambda W, H, d=dark: d_soft_hills(W, H, d)),
+            ("soft-kiwi-seeds", mode, lambda W, H, d=dark: d_soft_seeds(W, H, d))]
+    return out
+
+
 def jobs():
     out = []
     for mode in ("dark", "light"):
@@ -533,6 +693,7 @@ def jobs():
         out.append(("kiwi-wheel", mode, lambda W, H, d=dark: d_wheel(W, H, d)))
         for name, (hue, tone) in RIPPLES.items():
             out.append((f"ripple-{name}", mode, lambda W, H, d=dark, hh=hue, tt=tone: d_ripple(W, H, d, hh, tt)))
+        out += soft_jobs(mode, dark)
     return out
 
 

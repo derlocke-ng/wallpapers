@@ -1,6 +1,6 @@
 # wallpapers
 
-Wallpapers for **phoenix-desktop**, powered by **kiwi network**. 25 designs,
+Wallpapers for **phoenix-desktop**, powered by **kiwi network**. 35 designs,
 each in a dark and a light variant, at 3840×2160 (4K UHD).
 
 The kiwi designs use the kiwi network logo, built from the same geometry and
@@ -34,6 +34,28 @@ preview for the full 4K file.
 | <a href="3840x2160/ripple-forest-dark.png"><img src="previews/ripple-forest-dark.jpg" width="400" alt="Ripple Forest, dark"></a> | <a href="3840x2160/ripple-forest-light.png"><img src="previews/ripple-forest-light.jpg" width="400" alt="Ripple Forest, light"></a> | **Ripple Forest**<br>`ripple-forest`<br>Ripple in forest green. |
 | <a href="3840x2160/ripple-ocean-dark.png"><img src="previews/ripple-ocean-dark.jpg" width="400" alt="Ripple Ocean, dark"></a> | <a href="3840x2160/ripple-ocean-light.png"><img src="previews/ripple-ocean-light.jpg" width="400" alt="Ripple Ocean, light"></a> | **Ripple Ocean**<br>`ripple-ocean`<br>Ripple in ocean blue. |
 | <a href="3840x2160/ripple-graphite-dark.png"><img src="previews/ripple-graphite-dark.jpg" width="400" alt="Ripple Graphite, dark"></a> | <a href="3840x2160/ripple-graphite-light.png"><img src="previews/ripple-graphite-light.jpg" width="400" alt="Ripple Graphite, light"></a> | **Ripple Graphite**<br>`ripple-graphite`<br>Ripple in neutral graphite. |
+
+## Soft series
+
+Mid-tone wallpapers for when the dark ones are too dark and the light ones too
+bright: muted, colored-paper backgrounds in a **mid** and a slightly **dim**
+version. Just kiwis (slices, seeds, halves), no logos and no text.
+
+Files use the same naming as the rest so the dark/light switch still works:
+`-light` is the mid tone, `-dark` the dim one.
+
+| mid | dim | |
+|:-:|:-:|---|
+| <a href="3840x2160/soft-kiwi-slice-ember-light.png"><img src="previews/soft-kiwi-slice-ember-light.jpg" width="400" alt="Soft Kiwi Slice Ember, mid"></a> | <a href="3840x2160/soft-kiwi-slice-ember-dark.png"><img src="previews/soft-kiwi-slice-ember-dark.jpg" width="400" alt="Soft Kiwi Slice Ember, dim"></a> | **Soft Kiwi Slice Ember**<br>`soft-kiwi-slice-ember`<br>The giant line-art kiwi slice on its own. |
+| <a href="3840x2160/soft-kiwi-slice-kiwi-light.png"><img src="previews/soft-kiwi-slice-kiwi-light.jpg" width="400" alt="Soft Kiwi Slice Kiwi, mid"></a> | <a href="3840x2160/soft-kiwi-slice-kiwi-dark.png"><img src="previews/soft-kiwi-slice-kiwi-dark.jpg" width="400" alt="Soft Kiwi Slice Kiwi, dim"></a> | **Soft Kiwi Slice Kiwi**<br>`soft-kiwi-slice-kiwi`<br>Same, in kiwi. |
+| <a href="3840x2160/soft-kiwi-slice-violet-light.png"><img src="previews/soft-kiwi-slice-violet-light.jpg" width="400" alt="Soft Kiwi Slice Violet, mid"></a> | <a href="3840x2160/soft-kiwi-slice-violet-dark.png"><img src="previews/soft-kiwi-slice-violet-dark.jpg" width="400" alt="Soft Kiwi Slice Violet, dim"></a> | **Soft Kiwi Slice Violet**<br>`soft-kiwi-slice-violet`<br>Same, in violet. |
+| <a href="3840x2160/soft-kiwi-slice-teal-light.png"><img src="previews/soft-kiwi-slice-teal-light.jpg" width="400" alt="Soft Kiwi Slice Teal, mid"></a> | <a href="3840x2160/soft-kiwi-slice-teal-dark.png"><img src="previews/soft-kiwi-slice-teal-dark.jpg" width="400" alt="Soft Kiwi Slice Teal, dim"></a> | **Soft Kiwi Slice Teal**<br>`soft-kiwi-slice-teal`<br>Same, in teal. |
+| <a href="3840x2160/soft-kiwi-slice-rose-light.png"><img src="previews/soft-kiwi-slice-rose-light.jpg" width="400" alt="Soft Kiwi Slice Rose, mid"></a> | <a href="3840x2160/soft-kiwi-slice-rose-dark.png"><img src="previews/soft-kiwi-slice-rose-dark.jpg" width="400" alt="Soft Kiwi Slice Rose, dim"></a> | **Soft Kiwi Slice Rose**<br>`soft-kiwi-slice-rose`<br>Same, in rose. |
+| <a href="3840x2160/soft-kiwi-slice-honey-light.png"><img src="previews/soft-kiwi-slice-honey-light.jpg" width="400" alt="Soft Kiwi Slice Honey, mid"></a> | <a href="3840x2160/soft-kiwi-slice-honey-dark.png"><img src="previews/soft-kiwi-slice-honey-dark.jpg" width="400" alt="Soft Kiwi Slice Honey, dim"></a> | **Soft Kiwi Slice Honey**<br>`soft-kiwi-slice-honey`<br>Same, in honey. |
+| <a href="3840x2160/soft-kiwi-duo-light.png"><img src="previews/soft-kiwi-duo-light.jpg" width="400" alt="Soft Kiwi Duo, mid"></a> | <a href="3840x2160/soft-kiwi-duo-dark.png"><img src="previews/soft-kiwi-duo-dark.jpg" width="400" alt="Soft Kiwi Duo, dim"></a> | **Soft Kiwi Duo**<br>`soft-kiwi-duo`<br>Two giant line-art kiwis overlapping from opposite corners. |
+| <a href="3840x2160/soft-kiwi-scatter-light.png"><img src="previews/soft-kiwi-scatter-light.jpg" width="400" alt="Soft Kiwi Scatter, mid"></a> | <a href="3840x2160/soft-kiwi-scatter-dark.png"><img src="previews/soft-kiwi-scatter-dark.jpg" width="400" alt="Soft Kiwi Scatter, dim"></a> | **Soft Kiwi Scatter**<br>`soft-kiwi-scatter`<br>Flat kiwi slices in many colors, scattered. |
+| <a href="3840x2160/soft-kiwi-hills-light.png"><img src="previews/soft-kiwi-hills-light.jpg" width="400" alt="Soft Kiwi Hills, mid"></a> | <a href="3840x2160/soft-kiwi-hills-dark.png"><img src="previews/soft-kiwi-hills-dark.jpg" width="400" alt="Soft Kiwi Hills, dim"></a> | **Soft Kiwi Hills**<br>`soft-kiwi-hills`<br>Dusk: a golden kiwi setting behind rolling hills. |
+| <a href="3840x2160/soft-kiwi-seeds-light.png"><img src="previews/soft-kiwi-seeds-light.jpg" width="400" alt="Soft Kiwi Seeds, mid"></a> | <a href="3840x2160/soft-kiwi-seeds-dark.png"><img src="previews/soft-kiwi-seeds-dark.jpg" width="400" alt="Soft Kiwi Seeds, dim"></a> | **Soft Kiwi Seeds**<br>`soft-kiwi-seeds`<br>Kiwi seeds in a sunflower spiral. |
 
 ## App wallpapers
 
@@ -106,7 +128,7 @@ Needs `python3` with `numpy`, `scipy` and `Pillow`, and `rsvg-convert`
 wordmark uses the Inter font.
 
 Colors are OKLCH-based, like the kiwi icons: change a hue in
-`generator/gen.py` (the `RIPPLES`, `MESHES` or `SPECTRUM` tables) and re-run
+`generator/gen.py` (the `RIPPLES`, `MESHES`, `SPECTRUM` or `SOFT_SLICES` tables) and re-run
 to get new colorways.
 
 ## Layout
